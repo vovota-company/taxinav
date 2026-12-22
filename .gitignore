@@ -1,0 +1,35 @@
+# secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.jks
+*.keystore
+key.properties
+google-services.json
+GoogleService-Info.plist
+firebase-*.json
+service-account*.json
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.coverage
+staticfiles/
+media/
+# node
+node_modules/
+dist/
+# flutter
+.dart_tool/
+build/
+.flutter-plugins-dependencies
+.flutter-plugins
+local.properties
+.gradle/
+Pods/
+# os / ide
+.DS_Store
+.idea/
+*.iml
