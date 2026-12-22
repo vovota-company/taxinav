@@ -1,0 +1,18 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions: { contents: read }
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: cp .env.example .env
+      - run: docker compose build db api
+      - run: docker compose up -d --wait db redis
+      - run: docker compose run --rm api ruff check .
+      - run: docker compose run --rm api python manage.py makemigrations --check --dry-run
+      - run: docker compose run --rm api python manage.py spectacular --validate --fail-on-warn --api-version v1 --file /dev/null
+      - run: docker compose run --rm api pytest -q

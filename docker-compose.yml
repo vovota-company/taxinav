@@ -1,0 +1,26 @@
+# Local development, and self-contained servers. The shared production server uses deploy/server instead.
+name: taxinav
+x-api: &api
+  build: { context: ./backend, args: { REQUIREMENTS: "${REQUIREMENTS:-requirements-dev.txt}" } }
+  env_file: .env
+  environment: { POSTGRES_HOST: db, REDIS_URL: "redis://redis:6379", MEDIA_ROOT: /data/public, PRIVATE_MEDIA_ROOT: /data/private }
+  volumes: ["uploads:/data"]
+  depends_on:
+    db: { condition: service_healthy }
+    redis: { condition: service_started }
+services:
+  db:
+    build: ./deploy/postgres
+    environment: { POSTGRES_DB: "${POSTGRES_DB:-taxinav}", POSTGRES_USER: "${POSTGRES_USER:-taxinav}", POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?set it in .env}" }
+    volumes: ["db:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER"], interval: 3s, retries: 20 }
+  redis:
+    image: redis:7-alpine
+  api:
+    <<: *api
+    command: sh -c "python manage.py migrate && python manage.py setup_platform && uvicorn config.asgi:application --host 0.0.0.0 --port 8000 --no-access-log"
+    ports: ["127.0.0.1:${API_PORT:-8000}:8000"]
+  worker:
+    <<: *api
+    command: celery -A config worker -B -s /tmp/beat -c 2 -l info
+volumes: { db: {}, uploads: {} }

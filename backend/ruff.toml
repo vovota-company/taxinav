@@ -1,0 +1,8 @@
+line-length = 120
+target-version = "py313"
+[lint]
+select = ["E", "F", "I", "B", "UP", "DJ"]
+ignore = ["DJ008", "B904"]
+[lint.per-file-ignores]
+"apps/common/openapi.py" = ["E501"]
+"**/migrations/*" = ["ALL"]
